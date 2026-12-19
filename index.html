@@ -27,10 +27,71 @@
         background: #030305;
         color: #f4f4f6;
       }
+      /* Boot splash: visible instantly, before any JS arrives; React replaces it on first render. */
+      .boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #030305;
+      }
+      .boot-mark {
+        font: 500 13px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        letter-spacing: 0.6em;
+        text-indent: 0.6em;
+        color: rgba(244, 244, 246, 0.75);
+        animation: boot-pulse 1.6s ease-in-out infinite;
+      }
+      .boot-line {
+        position: fixed;
+        left: 24px;
+        right: 24px;
+        bottom: 24px;
+        height: 1px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .boot-line i {
+        position: absolute;
+        inset: 0;
+        width: 40%;
+        background: linear-gradient(90deg, #3d6bff, #a855f7, #5ee7ff);
+        animation: boot-slide 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+      }
+      @media (min-width: 768px) {
+        .boot-line {
+          left: 40px;
+          right: 40px;
+        }
+      }
+      @keyframes boot-pulse {
+        50% {
+          opacity: 0.35;
+        }
+      }
+      @keyframes boot-slide {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(250%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-mark,
+        .boot-line i {
+          animation: none;
+        }
+      }
     </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" role="status" aria-label="Starting GENESIS">
+        <span class="boot-mark">GENESIS</span>
+        <span class="boot-line"><i></i></span>
+      </div>
+    </div>
     <noscript>
       <div style="padding: 4rem 2rem; font-family: system-ui, sans-serif; text-align: center">
         <h1 style="letter-spacing: 0.3em">GENESIS</h1>
