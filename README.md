@@ -53,6 +53,33 @@ npm run preview   # serve the production build
 - **Touch:** touch-friendly controls and a dedicated mobile menu.
 - **Clean-up:** geometries, materials and textures are disposed on unmount. The render loop switches to on-demand while the full-screen case study covers the scene.
 
+## Security
+
+- **The dev and preview servers are private by default.**
+  - They bind to `localhost` only and keep Vite's Host-header allowlist, which protects against DNS rebinding.
+  - To reach them from another device or through a remote preview proxy, opt in explicitly. Scope the allowlist to that host; a leading dot also allows its subdomains:
+
+    ```bash
+    DEV_HOST=0.0.0.0 DEV_ALLOWED_HOSTS=.my-preview-proxy.dev npm run dev
+    ```
+
+  - Never set `allowedHosts: true`. It lets any website read your dev server through DNS rebinding.
+- **Production builds ship a strict Content-Security-Policy** as a `<meta>` tag (see `vite.config.js`).
+  - Scripts, fonts and images may load only from this origin.
+  - No `eval`, no plugins (`object-src 'none'`), no `<base>` hijacking, and forms may post only to this origin.
+  - If you add a third-party service (analytics, a forms API, a CDN), extend the matching directive.
+- **Recommended response headers on your production host.** `vite preview` already sends the first three:
+  - `X-Content-Type-Options: nosniff`
+  - `Referrer-Policy: strict-origin-when-cross-origin`
+  - `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`
+  - `Strict-Transport-Security` (HTTPS only)
+  - The CSP above sent as a real header. Add `frame-ancestors` there if the site must not be embedded; `frame-ancestors` is ignored in `<meta>`.
+- **Contact form:**
+  - Input is length-capped and validated client-side.
+  - The `mailto:` subject and body are URI-encoded, so input cannot inject extra recipients or headers.
+  - There is no backend, so no user data is stored or transmitted by the site itself.
+- **Supply chain:** dependencies are locked in `package-lock.json`. Run `npm audit` before releases.
+
 ## Project structure
 
 ```

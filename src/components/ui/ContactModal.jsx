@@ -8,6 +8,8 @@ const TYPES = ['Immersive website', 'Real-time 3D', 'Brand world', 'Installation
 const BUDGETS = ['< $50k', '$50–150k', '$150k+']
 const ease = [0.16, 1, 0.3, 1]
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+// Hard caps keep validation cheap and the generated mailto: URL within what mail clients accept.
+const LIMITS = { name: 100, email: 254, message: 2000 }
 
 function Field({ id, label, error, children }) {
   return (
@@ -73,16 +75,20 @@ export default function ContactModal() {
   }, [open, setOpen])
 
   const update = (key) => (e) => {
-    setForm((f) => ({ ...f, [key]: e.target.value }))
+    const value = LIMITS[key] ? e.target.value.slice(0, LIMITS[key]) : e.target.value
+    setForm((f) => ({ ...f, [key]: value }))
     if (errors[key]) setErrors((er) => ({ ...er, [key]: undefined }))
   }
 
   const submit = (e) => {
     e.preventDefault()
     const next = {}
+    const email = form.email.trim()
     if (!form.name.trim()) next.name = 'Required'
-    if (!EMAIL_RE.test(form.email.trim())) next.email = 'Enter a valid email'
+    else if (form.name.length > LIMITS.name) next.name = 'Too long'
+    if (email.length > LIMITS.email || !EMAIL_RE.test(email)) next.email = 'Enter a valid email'
     if (form.message.trim().length < 10) next.message = 'Tell us a little more'
+    else if (form.message.length > LIMITS.message) next.message = 'Please keep it under 2000 characters'
     setErrors(next)
     if (Object.keys(next).length) return
     const subject = `New project — ${form.type} (${form.name.trim()})`
@@ -199,6 +205,7 @@ export default function ContactModal() {
                       value={form.name}
                       onChange={update('name')}
                       autoComplete="name"
+                      maxLength={LIMITS.name}
                       placeholder="Ada Lovelace"
                       aria-invalid={!!errors.name}
                       aria-describedby={errors.name ? 'c-name-error' : undefined}
@@ -212,6 +219,7 @@ export default function ContactModal() {
                       value={form.email}
                       onChange={update('email')}
                       autoComplete="email"
+                      maxLength={LIMITS.email}
                       placeholder="ada@studio.com"
                       aria-invalid={!!errors.email}
                       aria-describedby={errors.email ? 'c-email-error' : undefined}
@@ -268,6 +276,7 @@ export default function ContactModal() {
                         className={`${inputClass} resize-none`}
                         value={form.message}
                         onChange={update('message')}
+                        maxLength={LIMITS.message}
                         placeholder="Goals, timeline, the feeling you want people to leave with…"
                         aria-invalid={!!errors.message}
                         aria-describedby={errors.message ? 'c-message-error' : undefined}

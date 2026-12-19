@@ -80,7 +80,7 @@ export default function Footer() {
           © {SITE.year} GENESIS Studio — Real-time worlds, crafted with React Three Fiber.
         </span>
         <div className="flex items-center gap-6">
-          <a href={SITE.repo} target="_blank" rel="noreferrer" className="transition-colors hover:text-white">
+          <a href={SITE.repo} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">
             Source ↗
           </a>
           <button type="button" onClick={() => navigateTo('home')} className="transition-colors hover:text-white">

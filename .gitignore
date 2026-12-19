@@ -21,6 +21,11 @@ yarn-error.log*
 *.suo
 *.sw?
 
+# environment files — never commit secrets
+.env
+.env.*
+!.env.example
+
 # local tooling
 .cache
 assets-src
